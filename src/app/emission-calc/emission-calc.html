@@ -1,0 +1,38 @@
+<section class="page" [formGroup]="form">
+  <header class="page-head">
+    <h1>Emission management</h1>
+    <p>Enter the emission value for each component</p>
+  </header>
+
+  <div class="card" role="table" aria-label="Emission results" formArrayName="rows">
+    <div class="row head" role="row">
+      <span role="columnheader">Component</span>
+      @for (field of emissionCalc; track field.key) {
+      <span role="columnheader">{{ field.label }}</span>
+      }
+    </div>
+
+    @for (row of rows.controls; track $index) {
+    @let result = row.get('result')?.value;
+    <div class="row" role="row" [formGroupName]="$index">
+      <span class="name" role="cell">{{ components[$index]['component'] }}</span>
+
+      @for (field of emissionCalc; track field.key) {
+      <label class="cell" role="cell">
+        <span class="label">{{ field.label }}</span>
+        <input class="field" [class.editable]="!field.disabled" type="text"
+          [attr.inputmode]="field.disabled ? null : 'decimal'" [formControlName]="field.key"
+          [placeholder]="field.placeholder" (input)="recalculate(row)"
+          [class.pass]="field.key === 'result' && result?.toString()?.startsWith('V')"
+          [class.fail]="field.key === 'result' && result === 'Failed'" />
+      </label>
+      }
+    </div>
+    }
+  </div>
+
+  <!-- <div class="statement" role="status" aria-live="polite">
+    <span class="statement-title">Overall result</span>
+    <p>{{ statement() }}</p>
+  </div> -->
+</section>
